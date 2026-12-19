@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
+    QPushButton,
     QFrame
 )
 from PySide6.QtCore import Qt
@@ -15,55 +16,68 @@ from gui.statistics_panel import StatisticsPanel
 from gui.event_log import EventLog
 
 
+# ================= MAIN WINDOW =================
+
 class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("City of Cars - Traffic Simulation")
-        self.resize(1350, 720)
-        self.setMinimumSize(1100, 650)
+        self.setWindowTitle("City of Cars - Main Window")
+        self.resize(650, 700)
+        self.setMinimumSize(500, 400)
 
         self.is_running = False
         self.simulation_speed = 1.0
 
-        # Default traffic light states (temporary GUI data)
         self.traffic_light_states = {
             f"light_{i}_{j}": "red"
             for i in range(3)
             for j in range(2)
         }
 
-        self.create_dashboard()
+        # Shared city data
+        self.cars = [
+            (0.10, 0.35, "horizontal", "#B98991"),
+            (0.39, 0.35, "horizontal", "#E4B95C"),
+            (0.65, 0.35, "horizontal", "#7E9FB5"),
+            (0.90, 0.70, "horizontal", "#7E927D"),
+            (0.22, 0.15, "vertical", "#D7DCE0"),
+            (0.50, 0.55, "vertical", "#B98991"),
+            (0.78, 0.88, "vertical", "#E4B95C"),
+            (0.50, 0.15, "vertical", "#7E9FB5"),
+        ]
+
+        self.city_window = None
+
+        self.create_main_window()
         self.connect_controls()
 
-    # ================= DASHBOARD =================
+        # Create the separate city window
+        self.city_window = CityWindow(self)
 
-    def create_dashboard(self):
+    # ================= MAIN DASHBOARD =================
+
+    def create_main_window(self):
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
 
         main_layout = QVBoxLayout(central_widget)
-        main_layout.setContentsMargins(22, 15, 22, 15)
-        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(25, 20, 25, 20)
+        main_layout.setSpacing(15)
 
         # Header
-        header_layout = QVBoxLayout()
-        header_layout.setSpacing(8)
-
         title = QLabel("CITY OF CARS")
         title.setObjectName("mainTitle")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        subtitle = QLabel("T R A F F I C   S I M U L A T I O N")
+        subtitle = QLabel("TRAFFIC SIMULATION CONTROL CENTER")
         subtitle.setObjectName("subtitle")
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        header_layout.addWidget(title)
-        header_layout.addWidget(subtitle)
-
-        main_layout.addLayout(header_layout)
+        main_layout.addWidget(title)
+        main_layout.addWidget(subtitle)
 
         separator = QFrame()
         separator.setFrameShape(QFrame.Shape.HLine)
@@ -71,23 +85,13 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(separator)
 
-        # Dashboard layout
-        dashboard_layout = QHBoxLayout()
-        dashboard_layout.setSpacing(18)
+        # Main content
+        content_layout = QHBoxLayout()
+        content_layout.setSpacing(20)
 
         # LEFT: Controls
         self.controls_panel = ControlsPanel()
-        dashboard_layout.addWidget(self.controls_panel, 0)
-
-        # CENTER: City
-        self.city_view = CityView()
-        self.city_view.setMinimumSize(550, 430)
-
-        self.city_view.set_traffic_lights(
-            self.traffic_light_states
-        )
-
-        dashboard_layout.addWidget(self.city_view, 1)
+        content_layout.addWidget(self.controls_panel, 1)
 
         # RIGHT: Statistics and Event Log
         right_panel = QWidget()
@@ -97,22 +101,91 @@ class MainWindow(QMainWindow):
         right_layout.setSpacing(15)
 
         self.statistics_panel = StatisticsPanel()
-        right_layout.addWidget(self.statistics_panel, 0)
+        right_layout.addWidget(self.statistics_panel)
 
         self.event_log = EventLog()
-        self.event_log.setMinimumHeight(170)
-
+        self.event_log.setMinimumHeight(220)
         right_layout.addWidget(self.event_log, 1)
 
-        dashboard_layout.addWidget(right_panel, 0)
+        content_layout.addWidget(right_panel, 1)
 
-        main_layout.addLayout(dashboard_layout, 1)
+        main_layout.addLayout(content_layout, 1)
 
-        # Initial GUI statistics
+        # Open City View Button
+        self.city_button = QPushButton("OPEN CITY VIEW")
+        self.city_button.setObjectName("startButton")
+        self.city_button.setMinimumHeight(50)
+        self.city_button.setCursor(
+            Qt.CursorShape.PointingHandCursor
+        )
+
+        self.city_button.clicked.connect(
+            self.open_city_view
+        )
+
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
+        button_layout.addWidget(self.city_button)
+        button_layout.addStretch()
+
+        main_layout.addLayout(button_layout)
+
         self.update_dashboard_statistics()
 
         self.event_log.add_event("City of Cars initialized.")
-        self.event_log.add_event("Ready to start simulation.")
+        self.event_log.add_event("Control center ready.")
+
+    # ================= CITY VIEW =================
+
+    def open_city_view(self):
+
+        self.city_window.update_city_data(
+            self.cars,
+            self.traffic_light_states
+        )
+
+        self.city_window.show()
+        self.city_window.raise_()
+        self.city_window.activateWindow()
+
+    # ================= WINDOW POSITIONING =================
+
+    def showEvent(self, event):
+
+        super().showEvent(event)
+
+        if self.city_window is None:
+            return
+
+        screen = self.screen()
+        available = screen.availableGeometry()
+
+        gap = 10
+        window_width = (available.width() - gap) // 2
+        window_height = available.height()
+
+        # Main Window - Left
+        self.setGeometry(
+            available.x(),
+            available.y(),
+            window_width,
+            window_height
+        )
+
+        # City View - Right
+        self.city_window.setGeometry(
+            available.x() + window_width + gap,
+            available.y(),
+            window_width,
+            window_height
+        )
+
+        self.city_window.update_city_data(
+            self.cars,
+            self.traffic_light_states
+        )
+
+        self.city_window.show()
 
     # ================= SIGNAL CONNECTIONS =================
 
@@ -154,10 +227,7 @@ class MainWindow(QMainWindow):
             return
 
         self.is_running = True
-
-        self.event_log.add_event(
-            "Simulation started."
-        )
+        self.event_log.add_event("Simulation started.")
 
     def pause_simulation(self):
 
@@ -165,16 +235,13 @@ class MainWindow(QMainWindow):
             return
 
         self.is_running = False
-
-        self.event_log.add_event(
-            "Simulation paused."
-        )
+        self.event_log.add_event("Simulation paused.")
 
     def reset_simulation(self):
 
         self.is_running = False
 
-        default_cars = [
+        self.cars = [
             (0.10, 0.35, "horizontal", "#B98991"),
             (0.39, 0.35, "horizontal", "#E4B95C"),
             (0.65, 0.35, "horizontal", "#7E9FB5"),
@@ -185,30 +252,22 @@ class MainWindow(QMainWindow):
             (0.50, 0.15, "vertical", "#7E9FB5"),
         ]
 
-        self.city_view.set_cars(default_cars)
-
         self.traffic_light_states = {
             f"light_{i}_{j}": "red"
             for i in range(3)
             for j in range(2)
         }
 
-        self.city_view.set_traffic_lights(
-            self.traffic_light_states
-        )
-
+        self.refresh_city()
         self.update_dashboard_statistics()
 
-        self.event_log.add_event(
-            "Simulation reset."
-        )
+        self.event_log.add_event("Simulation reset.")
 
-    # ================= CITY MANAGEMENT =================
+    # ================= CAR MANAGEMENT =================
 
     def add_car(self):
 
         if self.is_running:
-
             self.event_log.add_event(
                 "Pause simulation before adding a car."
             )
@@ -221,21 +280,18 @@ class MainWindow(QMainWindow):
             "#7E927D"
         ]
 
-        car_count = len(self.city_view.cars)
+        car_count = len(self.cars)
 
         x = 0.15 + (car_count % 5) * 0.14
         y = 0.35
 
         color = colors[car_count % len(colors)]
 
-        new_cars = list(self.city_view.cars)
-
-        new_cars.append(
+        self.cars.append(
             (x, y, "horizontal", color)
         )
 
-        self.city_view.set_cars(new_cars)
-
+        self.refresh_city()
         self.update_dashboard_statistics()
 
         self.event_log.add_event("New car added.")
@@ -243,25 +299,20 @@ class MainWindow(QMainWindow):
     def remove_car(self):
 
         if self.is_running:
-
             self.event_log.add_event(
                 "Pause simulation before removing a car."
             )
             return
 
-        new_cars = list(self.city_view.cars)
-
-        if not new_cars:
-
+        if not self.cars:
             self.event_log.add_event(
                 "No cars available to remove."
             )
             return
 
-        new_cars.pop()
+        self.cars.pop()
 
-        self.city_view.set_cars(new_cars)
-
+        self.refresh_city()
         self.update_dashboard_statistics()
 
         self.event_log.add_event("Car removed.")
@@ -282,9 +333,7 @@ class MainWindow(QMainWindow):
                 states[next_index]
             )
 
-        self.city_view.set_traffic_lights(
-            self.traffic_light_states
-        )
+        self.refresh_city()
 
         self.event_log.add_event(
             "Traffic lights states updated."
@@ -301,11 +350,19 @@ class MainWindow(QMainWindow):
             f"{self.simulation_speed:.1f}x."
         )
 
-    # ================= GUI STATISTICS =================
+    # ================= DATA UPDATES =================
+
+    def refresh_city(self):
+
+        if self.city_window is not None:
+            self.city_window.update_city_data(
+                self.cars,
+                self.traffic_light_states
+            )
 
     def update_dashboard_statistics(self):
 
-        total_cars = len(self.city_view.cars)
+        total_cars = len(self.cars)
 
         self.statistics_panel.update_statistics(
             total=total_cars,
@@ -319,35 +376,16 @@ class MainWindow(QMainWindow):
 
     def update_cars(self, cars):
 
-        """
-        Receive car positions from the simulation controller.
-
-        Expected format:
-        [
-            (x, y, direction, color),
-            ...
-        ]
-        """
-
-        self.city_view.set_cars(cars)
+        self.cars = list(cars)
+        self.refresh_city()
+        self.update_dashboard_statistics()
 
     def update_traffic_lights(self, lights):
 
-        """
-        Receive traffic light states from the simulation controller.
-        """
-
         self.traffic_light_states = dict(lights)
-
-        self.city_view.set_traffic_lights(
-            self.traffic_light_states
-        )
+        self.refresh_city()
 
     def update_statistics(self, stats):
-
-        """
-        Receive statistics from the simulation controller.
-        """
 
         self.statistics_panel.update_statistics(
             total=stats.get("total", 0),
@@ -359,20 +397,10 @@ class MainWindow(QMainWindow):
 
     def add_simulation_events(self, events):
 
-        """
-        Receive simulation events and display them in Event Log.
-        """
-
         for event in events:
             self.event_log.add_event(str(event))
 
     def update_simulation_data(self, data):
-
-        """
-        Main interface for receiving simulation updates.
-
-        This method will be called by the Simulation Controller.
-        """
 
         if "cars" in data:
             self.update_cars(data["cars"])
@@ -391,3 +419,57 @@ class MainWindow(QMainWindow):
             self.add_simulation_events(
                 data["events"]
             )
+
+
+# ================= CITY WINDOW =================
+
+class CityWindow(QMainWindow):
+
+    def __init__(self, main_window):
+        super().__init__()
+
+        self.main_window = main_window
+
+        self.setWindowTitle("City of Cars - City View")
+        self.resize(650, 700)
+        self.setMinimumSize(500, 400)
+
+        self.create_city_screen()
+
+    # ================= CITY SCREEN =================
+
+    def create_city_screen(self):
+
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+
+        layout = QVBoxLayout(central_widget)
+        layout.setContentsMargins(20, 15, 20, 15)
+
+        title = QLabel("CITY VIEW")
+        title.setObjectName("mainTitle")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        layout.addWidget(title)
+
+        self.city_view = CityView()
+        self.city_view.setMinimumSize(300, 250)
+
+        layout.addWidget(self.city_view, 1)
+
+    # ================= UPDATE CITY DATA =================
+
+    def update_city_data(self, cars, traffic_lights):
+
+        self.city_view.set_cars(cars)
+
+        self.city_view.set_traffic_lights(
+            traffic_lights
+        )
+
+    # ================= CLOSE EVENT =================
+
+    def closeEvent(self, event):
+
+        self.hide()
+        event.accept()
