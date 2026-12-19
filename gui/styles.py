@@ -1,194 +1,101 @@
 
 APP_STYLE = """
-/* ================= GENERAL ================= */
 
 QMainWindow {
-    background-color: #F4F0E8;
+    background-color: #202523;
 }
 
 QWidget {
-    color: #202523;
+    color: #F4F0E8;
     font-family: Segoe UI;
-    font-size: 10pt;
+    font-size: 13px;
 }
 
-/* ================= HEADER ================= */
+QLabel {
+    color: #F4F0E8;
+}
 
-QLabel#title {
-    font-size: 23pt;
+/* HEADER */
+
+QLabel#mainTitle {
+    color: #B98991;
+    font-size: 30px;
     font-weight: bold;
-    color: #202523;
+    padding-top: 5px;
 }
 
 QLabel#subtitle {
-    font-size: 10pt;
-    color: #8A8580;
+    color: #A6ACA5;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding-bottom: 8px;
 }
 
-/* ================= GROUP BOXES ================= */
+QFrame#headerSeparator {
+    color: #46504A;
+    background-color: #46504A;
+    max-height: 1px;
+}
+
+/* GROUP BOXES */
 
 QGroupBox {
-    background-color: #FFFFFF;
-    border: 1px solid #DDD8CF;
-    border-radius: 10px;
+    background-color: #292F2C;
+    border: 1px solid #526257;
+    border-radius: 12px;
     margin-top: 14px;
-    padding: 15px;
+    padding: 12px;
     font-weight: bold;
 }
 
 QGroupBox::title {
+    color: #B9CBB7;
     subcontrol-origin: margin;
     left: 12px;
     padding: 0 6px;
-    color: #202523;
 }
 
-/* ================= BUTTONS ================= */
+/* BUTTONS */
 
 QPushButton {
-    background-color: #E8E4DC;
+    background-color: #7E927D;
     color: #202523;
-    border: 1px solid transparent;
-    border-radius: 7px;
-    padding: 9px 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
     font-weight: bold;
 }
 
 QPushButton:hover {
-    background-color: #DCD7CC;
-    border: 1px solid #C9C2B5;
+    background-color: #9CAF99;
 }
 
 QPushButton:pressed {
-    background-color: #CEC8BC;
+    background-color: #637762;
 }
 
-QPushButton:disabled {
-    background-color: #EFEEEA;
-    color: #A5A19A;
+/* INPUTS */
+
+QLineEdit,
+QComboBox,
+QSpinBox {
+    background-color: #343C37;
+    border: 1px solid #526257;
+    border-radius: 7px;
+    padding: 8px;
+    color: #F4F0E8;
 }
 
-/* Run Simulation Button */
-
-QPushButton#runButton {
-    background-color: #7E927D;
-    color: white;
-    border: none;
-    padding: 12px;
-    font-size: 11pt;
-    font-weight: bold;
-}
-
-QPushButton#runButton:hover {
-    background-color: #687D68;
-}
-
-QPushButton#runButton:pressed {
-    background-color: #566B56;
-}
-
-/* ================= TABLES ================= */
-
-QTableWidget {
-    background-color: white;
-    alternate-background-color: #F8F6F1;
-    border: 1px solid #E3DED5;
-    border-radius: 6px;
-    gridline-color: #EAE6DE;
-    selection-background-color: #7E927D;
-    selection-color: white;
-}
-
-QTableWidget::item {
-    padding: 6px;
-}
-
-QTableWidget::item:selected {
-    background-color: #7E927D;
-    color: white;
-}
-
-/* Table Headers */
-
-QHeaderView::section {
-    background-color: #EAE6DE;
-    color: #202523;
-    padding: 9px;
-    border: none;
-    font-weight: bold;
-}
-
-/* ================= RESULTS ================= */
-
-QLabel {
-    background-color: transparent;
-}
-
-/* ================= EVENT LOG ================= */
-
-QTextEdit {
-    background-color: #FAF9F6;
-    border: 1px solid #E3DED5;
-    border-radius: 6px;
-    padding: 10px;
-    selection-background-color: #7E927D;
-    selection-color: white;
-}
-
-/* ================= INPUT FIELDS ================= */
-
-QLineEdit {
-    background-color: #FFFFFF;
-    border: 1px solid #DDD8CF;
-    border-radius: 6px;
-    padding: 7px;
-}
-
-QLineEdit:focus {
-    border: 1px solid #7E927D;
-}
-
-/* ================= SCROLLBARS ================= */
+/* SCROLLBAR */
 
 QScrollBar:vertical {
-    background-color: #F4F0E8;
-    width: 10px;
-    margin: 2px;
+    background: #292F2C;
+    width: 8px;
 }
 
 QScrollBar::handle:vertical {
-    background-color: #C9C2B5;
-    border-radius: 5px;
-    min-height: 25px;
+    background: #7E927D;
+    border-radius: 4px;
 }
 
-QScrollBar::handle:vertical:hover {
-    background-color: #7E927D;
-}
-
-QScrollBar::add-line:vertical,
-QScrollBar::sub-line:vertical {
-    height: 0px;
-}
-
-QScrollBar:horizontal {
-    background-color: #F4F0E8;
-    height: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:horizontal {
-    background-color: #C9C2B5;
-    border-radius: 5px;
-    min-width: 25px;
-}
-
-QScrollBar::handle:horizontal:hover {
-    background-color: #7E927D;
-}
-
-QScrollBar::add-line:horizontal,
-QScrollBar::sub-line:horizontal {
-    width: 0px;
-}
 """

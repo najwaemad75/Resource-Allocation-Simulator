@@ -7,7 +7,6 @@ from gui.styles import APP_STYLE
 
 
 app = QApplication(sys.argv)
-
 app.setStyleSheet(APP_STYLE)
 
 window = MainWindow()
